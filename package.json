@@ -1,0 +1,15 @@
+{
+  "name": "qrodata-publico",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Versión pública de QRODATA: sitio estático y app Android con cifras oficiales de los 18 municipios de Querétaro.",
+  "scripts": {
+    "armar": "node scripts/armar-sitio.mjs",
+    "servir": "node scripts/servir.mjs sitio 8790"
+  },
+  "devDependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/cli": "latest",
+    "@capacitor/core": "latest"
+  }
+}

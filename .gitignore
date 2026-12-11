@@ -1,0 +1,10 @@
+node_modules/
+android/
+*.apk
+.env
+entrega-hackathon/
+*.tar.gz
+sitio-vps/
+vps/
+n8n/
+scripts/clonar-flujo.mjs

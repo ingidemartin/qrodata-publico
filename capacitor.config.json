@@ -1,0 +1,6 @@
+{
+  "appId": "mx.qrodata.publico",
+  "appName": "QRODATA",
+  "webDir": "sitio",
+  "android": { "backgroundColor": "#160A0E" }
+}
