@@ -44,5 +44,8 @@ git add sitio && git commit -m "Actualiza datos" && git push  # publica sitio y 
 - **Para construirla:** Claude Code (Anthropic) escribió y probó el ETL, el SQL, el flujo de n8n, la web y esta versión pública, siempre con validación humana.
 - **En el producto completo (privado):** un agente en n8n con Gemini consulta la base con herramientas SQL; otro paso verifica que cada cifra citada exista en los datos y descarta la que no.
 
+## Panel de Deska
+La carpeta [`deska-panel/`](deska-panel/) es un panel comunitario de Deska con las cifras de los 18 municipios y 6 acciones de solo lectura que otros agentes pueden usar (`consultar_municipio`, `necesidades_persistentes`, `comparar_municipios`, `buscar_indicadores`, `propuestas`, `listar_municipios`). Cómo instalarlo: [deska-panel/README.md](deska-panel/README.md).
+
 ## Licencia de los datos
 Datos abiertos de sus fuentes oficiales, citadas en cada respuesta. Mapas © colaboradores de OpenStreetMap; cartografía electoral del INE.

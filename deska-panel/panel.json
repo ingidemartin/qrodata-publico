@@ -1,0 +1,661 @@
+{
+  "schema": 1,
+  "id": "qrodata-queretaro",
+  "name": "QRODATA Querétaro",
+  "version": "0.1.0",
+  "description": "Cifras oficiales de los 18 municipios de Querétaro con fuente y año, necesidades persistentes y propuestas.",
+  "author": "QRODATA",
+  "icon": "icon.svg",
+  "color": "#7A1C37",
+  "category": "productivity",
+  "sdk": 8,
+  "permissions": [
+    "agent"
+  ],
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "global",
+      "size": {
+        "width": 420,
+        "height": 640
+      }
+    }
+  },
+  "agent": {
+    "summary": "Datos públicos de Querétaro por municipio: cifras con fuente, necesidades persistentes, rankings y propuestas.",
+    "actions": [
+      {
+        "name": "listar_municipios",
+        "kind": "read",
+        "description": "Lista los 18 municipios de Querétaro (más el estado) con su clave INEGI y los temas disponibles: pobreza, seguridad, agua, educación, salud, economía y más.",
+        "input": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "generado": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "municipios": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "clave": {
+                    "type": "string",
+                    "maxLength": 5
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "clave",
+                  "nombre"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 19
+            },
+            "temas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "clave": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "clave",
+                  "nombre"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            "nota": {
+              "type": "string",
+              "maxLength": 400
+            }
+          },
+          "required": [
+            "municipios",
+            "temas"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "consultar_municipio",
+        "kind": "read",
+        "description": "Cifras oficiales de un municipio de Querétaro (nombre o clave INEGI), opcionalmente de un tema. Cada indicador trae valor, año, valor estatal, si está peor que el estado, si es necesidad persistente y su fuente con enlace.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "municipio": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "tema": {
+              "type": "string",
+              "maxLength": 20,
+              "enum": [
+                "pobreza",
+                "seguridad",
+                "vivienda",
+                "agua",
+                "educacion",
+                "salud",
+                "economia",
+                "gasto",
+                "participacion",
+                "inversion",
+                "demografia"
+              ]
+            }
+          },
+          "required": [
+            "municipio"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "clave": {
+              "type": "string",
+              "maxLength": 5
+            },
+            "municipio": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "tema": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "generado": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "indicadores": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "clave": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "tema": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "unidad": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "criterio": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "anio": {
+                    "type": "integer",
+                    "minimum": 1990,
+                    "maximum": 2100
+                  },
+                  "valor": {
+                    "type": "number"
+                  },
+                  "valor_estado": {
+                    "type": "number"
+                  },
+                  "comparacion": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "persistente_desde": {
+                    "type": "integer",
+                    "minimum": 1990,
+                    "maximum": 2100
+                  },
+                  "persistente_hasta": {
+                    "type": "integer",
+                    "minimum": 1990,
+                    "maximum": 2100
+                  },
+                  "persistente_periodos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "fuente": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "fuente_url": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "clave",
+                  "nombre",
+                  "tema",
+                  "unidad",
+                  "anio",
+                  "valor",
+                  "fuente"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 100
+            },
+            "nota": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "indicadores"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "necesidades_persistentes",
+        "kind": "read",
+        "description": "Necesidades persistentes: indicadores en que un municipio está peor que el promedio estatal 3 o más periodos seguidos. Filtra por municipio y/o tema; sin filtros devuelve las de todo el estado.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "municipio": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "tema": {
+              "type": "string",
+              "maxLength": 20,
+              "enum": [
+                "pobreza",
+                "seguridad",
+                "vivienda",
+                "agua",
+                "educacion",
+                "salud",
+                "economia",
+                "gasto",
+                "participacion",
+                "inversion",
+                "demografia"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "necesidades": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "clave_municipio": {
+                    "type": "string",
+                    "maxLength": 5
+                  },
+                  "municipio": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "indicador": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "tema": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "unidad": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "desde": {
+                    "type": "integer",
+                    "minimum": 1990,
+                    "maximum": 2100
+                  },
+                  "hasta": {
+                    "type": "integer",
+                    "minimum": 1990,
+                    "maximum": 2100
+                  },
+                  "periodos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "anio": {
+                    "type": "integer",
+                    "minimum": 1990,
+                    "maximum": 2100
+                  },
+                  "valor": {
+                    "type": "number"
+                  },
+                  "valor_estado": {
+                    "type": "number"
+                  },
+                  "fuente": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "clave_municipio",
+                  "municipio",
+                  "indicador",
+                  "nombre",
+                  "desde",
+                  "hasta",
+                  "periodos"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 100
+            },
+            "nota": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "total",
+            "necesidades"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "comparar_municipios",
+        "kind": "read",
+        "description": "Ranking de los 18 municipios de Querétaro en un indicador (clave o palabras del nombre, p. ej. \"agua entubada\" o \"pobreza extrema\"), del peor al mejor, con el valor estatal y la fuente.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "indicador": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "anio": {
+              "type": "integer",
+              "minimum": 1990,
+              "maximum": 2100
+            }
+          },
+          "required": [
+            "indicador"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "indicador": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "nombre": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "unidad": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "criterio": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "anio": {
+              "type": "integer",
+              "minimum": 1990,
+              "maximum": 2100
+            },
+            "anios_disponibles": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1990,
+                "maximum": 2100
+              },
+              "maxItems": 40
+            },
+            "valor_estado": {
+              "type": "number"
+            },
+            "ranking": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "posicion": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 18
+                  },
+                  "clave": {
+                    "type": "string",
+                    "maxLength": 5
+                  },
+                  "municipio": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "valor": {
+                    "type": "number"
+                  },
+                  "peor_que_estado": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "posicion",
+                  "clave",
+                  "municipio",
+                  "valor"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 18
+            },
+            "fuente": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "fuente_url": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "nota": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "ranking"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "buscar_indicadores",
+        "kind": "read",
+        "description": "Busca entre los 88 indicadores públicos por palabras (p. ej. \"homicidio\", \"escolaridad\") y/o tema. Devuelve clave, nombre, unidad, criterio, años con dato y si tiene propuestas.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "texto": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "tema": {
+              "type": "string",
+              "maxLength": 20,
+              "enum": [
+                "pobreza",
+                "seguridad",
+                "vivienda",
+                "agua",
+                "educacion",
+                "salud",
+                "economia",
+                "gasto",
+                "participacion",
+                "inversion",
+                "demografia"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "indicadores": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "clave": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "tema": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "unidad": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "criterio": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "anios": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1990,
+                      "maximum": 2100
+                    },
+                    "maxItems": 20
+                  },
+                  "tiene_propuestas": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "clave",
+                  "nombre",
+                  "tema",
+                  "unidad"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "total",
+            "indicadores"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "propuestas",
+        "kind": "read",
+        "description": "Propuestas de política pública de QRODATA para atender un indicador (clave o palabras del nombre), con título, descripción y quién la ejecuta (municipal, estatal o legislativo local).",
+        "input": {
+          "type": "object",
+          "properties": {
+            "indicador": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "indicador"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "indicador": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "nombre": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "propuestas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "titulo": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "descripcion": {
+                    "type": "string",
+                    "maxLength": 800
+                  },
+                  "ambito": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "titulo",
+                  "descripcion",
+                  "ambito"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            "nota": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "propuestas"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}
