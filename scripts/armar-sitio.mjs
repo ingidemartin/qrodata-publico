@@ -57,12 +57,12 @@ rep('<meta charset="utf-8">\n<meta name="viewport"', `<meta charset="utf-8">
 rep('<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">', '<link rel="manifest" href="manifest.webmanifest">');
 rep('<title>QRODATA · Inteligencia territorial</title>', '<title>QRODATA · Versión pública</title>');
 
-// 3) Etiqueta visible y botón Flash oculto (Flash depende del servidor de noticias privado).
+// 3) Etiqueta visible. Flash (titulares de Google Noticias vía n8n) solo con servidor: sin --webhook se oculta.
 rep('title="Sin conexión al servidor: respuestas con cifras ya cargadas">Modo demostración</span>',
     WEBHOOK ? 'title="Versión pública con IA: la IA redacta, las cifras salen de la base y se verifican">Versión pública</span>'
             : 'title="Versión pública: responde con cifras oficiales ya cargadas, sin servidor ni IA en vivo">Versión pública</span>');
 if (APK) rep('Aviso de datos abiertos</button></p>', `Aviso de datos abiertos</button> · <a class="enlace-aviso" href="${APK}" download>App Android</a></p>`);
-rep('<title>QRODATA · Versión pública</title>', `<title>QRODATA · Versión pública</title>\n<style>#btnFlash,.revisar{display:none!important}</style>`);
+rep('<title>QRODATA · Versión pública</title>', `<title>QRODATA · Versión pública</title>\n<style>${WEBHOOK ? '' : '#btnFlash,'}.revisar{display:none!important}</style>`);
 
 // 4) PWA: funciona sin conexión después de la primera visita (también ayuda a instalarla en el celular).
 { const i = html.lastIndexOf('</body>'); html = html.slice(0, i) + `<script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>\n` + html.slice(i); }
