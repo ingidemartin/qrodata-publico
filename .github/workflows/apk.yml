@@ -22,7 +22,9 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
+      # El runner ya trae el SDK de Android en $ANDROID_HOME (setup-android@v3 falla con sdkmanager reciente).
+      - name: SDK de Android del runner
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && test -d "$ANDROID_HOME"
       - name: Instalar Capacitor y crear el proyecto Android
         env: { URL_APP: "${{ inputs.url }}" }
         run: |
@@ -50,8 +52,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: QRODATA-publico-apk, path: QRODATA-publico.apk }
       - name: Publicar en Releases
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", URL_APP: "${{ inputs.url }}" }
         run: |
-          TAG=apk-${GITHUB_SHA::7}
-          gh release create "$TAG" QRODATA-publico.apk --title "QRODATA público · APK ${GITHUB_SHA::7}" \
-            --notes "APK de prueba (debug) generada desde sitio/. En Android: permitir instalar apps de origen desconocido." --latest
+          if [ -n "$URL_APP" ]; then VAR="demo con IA ($URL_APP)"; else VAR="sin servidor (sitio/ incluido)"; fi
+          TAG=apk-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}
+          gh release create "$TAG" QRODATA-publico.apk --title "QRODATA público · APK ${GITHUB_SHA::7} · $VAR" \
+            --notes "APK de prueba (debug), variante: $VAR. En Android: permitir instalar apps de origen desconocido." --latest
